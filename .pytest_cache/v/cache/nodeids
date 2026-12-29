@@ -1,0 +1,15 @@
+[
+  "attendance_system/tests/test_api.py::test_create_attendance_missing_json",
+  "attendance_system/tests/test_api.py::test_create_attendance_success",
+  "attendance_system/tests/test_api.py::test_create_attendance_validation_errors",
+  "attendance_system/tests/test_api.py::test_database_error_returns_500",
+  "attendance_system/tests/test_api.py::test_delete_attendance_not_found",
+  "attendance_system/tests/test_api.py::test_delete_attendance_success",
+  "attendance_system/tests/test_api.py::test_get_all_attendance",
+  "attendance_system/tests/test_api.py::test_get_all_attendance_sql_injection_sort_fallback",
+  "attendance_system/tests/test_api.py::test_get_attendance_by_id_found",
+  "attendance_system/tests/test_api.py::test_get_attendance_by_id_not_found",
+  "attendance_system/tests/test_api.py::test_index_page_renders",
+  "attendance_system/tests/test_api.py::test_update_attendance_not_found",
+  "attendance_system/tests/test_api.py::test_update_attendance_success"
+]

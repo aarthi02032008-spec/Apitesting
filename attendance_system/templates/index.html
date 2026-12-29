@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management System</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Loading Spinner Overlay -->
+    <div id="loadingOverlay" class="loading-overlay d-none" role="status" aria-live="polite" aria-hidden="true">
+        <div class="loading-box">
+            <div class="spinner-border text-primary" style="width: 1.5rem; height: 1.5rem;" aria-hidden="true"></div>
+            <span id="loadingText">Loading attendance records...</span>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg ams-navbar sticky-top py-2">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#" data-nav="dashboard">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Logo" width="38" height="38">
+                <div>
+                    <div class="brand-title">Attendance Manager</div>
+                    <div class="brand-subtitle">Student Attendance Tracking</div>
+                </div>
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="nav nav-pills ams-nav-pills ms-auto my-2 my-lg-0 gap-1">
+                    <li class="nav-item">
+                        <button class="nav-link active" type="button" data-page-target="dashboard">
+                            <i class="bi bi-grid-1x2-fill"></i>
+                            <span>Dashboard</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" type="button" data-page-target="form">
+                            <i class="bi bi-plus-circle-fill"></i>
+                            <span id="navFormLabel">Attendance Form</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" type="button" data-page-target="list">
+                            <i class="bi bi-table"></i>
+                            <span>Attendance List</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-4">
+
+        <!-- Dynamic Alert Container -->
+        <div id="alertContainer" class="mb-3" aria-live="polite"></div>
+
+        <!-- =========================================================
+             PAGE 1: DASHBOARD
+             ========================================================= -->
+        <section id="page-dashboard" class="page-section">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Dashboard</h1>
+                    <p class="text-secondary mb-0">Overview of student attendance records and daily statistics.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-secondary" id="dashboardRefreshBtn">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    </button>
+                    <button type="button" class="btn btn-primary-gradient" data-page-target="form" id="dashboardAddBtn">
+                        <i class="bi bi-plus-lg me-1"></i>Add Attendance
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kpi-card p-3 p-lg-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="kpi-label">Total Records</div>
+                                <div class="kpi-value" id="statTotal">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-blue">
+                                <i class="bi bi-journal-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kpi-card p-3 p-lg-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="kpi-label">Present</div>
+                                <div class="kpi-value text-success" id="statPresent">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-green">
+                                <i class="bi bi-person-check-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kpi-card p-3 p-lg-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="kpi-label">Absent</div>
+                                <div class="kpi-value text-danger" id="statAbsent">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-red">
+                                <i class="bi bi-person-x-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kpi-card p-3 p-lg-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="kpi-label">Attendance Rate</div>
+                                <div class="kpi-value text-primary" id="statRate">0%</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-indigo">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Insights Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-5">
+                    <div class="ams-card p-4 h-100">
+                        <h2 class="h6 fw-bold mb-3">Status Distribution</h2>
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span class="text-success">Present (<span id="barPresentCount">0</span>)</span>
+                            <span id="barPresentPct">0%</span>
+                        </div>
+                        <div class="ams-progress mb-3">
+                            <div id="barPresent" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span class="text-danger">Absent (<span id="barAbsentCount">0</span>)</span>
+                            <span id="barAbsentPct">0%</span>
+                        </div>
+                        <div class="ams-progress mb-4">
+                            <div id="barAbsent" class="progress-bar bg-danger" role="progressbar" style="width: 0%"></div>
+                        </div>
+
+                        <hr class="my-3 text-secondary opacity-25">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="small text-secondary fw-medium">Department Breakdown</span>
+                            <span class="badge text-bg-light border" id="statDepartments">0 Departments</span>
+                        </div>
+                        <div id="departmentSummary" class="mt-3 d-flex flex-column gap-2">
+                            <p class="small text-secondary mb-0">No records yet.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <div class="ams-card h-100 overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-center p-4 pb-3 border-bottom">
+                            <div>
+                                <h2 class="h6 fw-bold mb-0">Recent Attendance Records</h2>
+                                <small class="text-secondary">Latest 5 entries from MySQL</small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-page-target="list">
+                                View All <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table ams-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentTableBody">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-secondary py-4">Loading recent records...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PAGE 2: ATTENDANCE FORM (ADD / EDIT)
+             ========================================================= -->
+        <section id="page-form" class="page-section d-none">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-8 col-xl-7">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h1 class="h3 fw-bold mb-1" id="formPageTitle">Add Attendance</h1>
+                            <p class="text-secondary mb-0" id="formPageSubtitle">Record a student's daily attendance status.</p>
+                        </div>
+                        <span class="badge rounded-pill text-bg-primary px-3 py-2" id="formModeBadge">New Entry</span>
+                    </div>
+
+                    <div class="ams-card p-4 p-md-5">
+                        <form id="attendanceForm" novalidate>
+                            <input type="hidden" id="recordId" value="">
+
+                            <div class="row g-3">
+                                <!-- Student ID -->
+                                <div class="col-12 col-md-6">
+                                    <label for="studentId" class="form-label fw-semibold">
+                                        Student ID <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="studentId" maxlength="20" placeholder="e.g., 101" required>
+                                    <div class="invalid-feedback" id="studentIdError">Student ID cannot be empty.</div>
+                                    <div class="form-text d-none" id="studentIdHint">Student ID cannot be changed while editing.</div>
+                                </div>
+
+                                <!-- Attendance Date -->
+                                <div class="col-12 col-md-6">
+                                    <label for="attendanceDate" class="form-label fw-semibold">
+                                        Attendance Date <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" class="form-control" id="attendanceDate" required>
+                                    <div class="invalid-feedback" id="attendanceDateError">Attendance Date cannot be empty.</div>
+                                </div>
+
+                                <!-- Student Name -->
+                                <div class="col-12">
+                                    <label for="studentName" class="form-label fw-semibold">
+                                        Student Name <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="studentName" maxlength="100" placeholder="e.g., Aarthi" required>
+                                    <div class="invalid-feedback" id="studentNameError">Student Name cannot be empty.</div>
+                                </div>
+
+                                <!-- Department -->
+                                <div class="col-12">
+                                    <label for="department" class="form-label fw-semibold">Department</label>
+                                    <input type="text" class="form-control" id="department" maxlength="100" placeholder="e.g., CSE AIML" list="departmentSuggestions">
+                                    <datalist id="departmentSuggestions">
+                                        <option value="CSE AIML"></option>
+                                        <option value="CSE"></option>
+                                        <option value="IT"></option>
+                                        <option value="ECE"></option>
+                                        <option value="EEE"></option>
+                                        <option value="MECH"></option>
+                                        <option value="CIVIL"></option>
+                                    </datalist>
+                                    <div class="invalid-feedback" id="departmentError"></div>
+                                </div>
+
+                                <!-- Status -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold d-block">
+                                        Status <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <input type="radio" class="btn-check" name="status" id="statusPresent" value="Present" checked>
+                                            <label class="status-choice-card status-choice-present w-100" for="statusPresent">
+                                                <i class="bi bi-check-circle-fill fs-5 text-success"></i>
+                                                <div>
+                                                    <div class="fw-semibold">Present</div>
+                                                    <small class="text-secondary">Attended class</small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                        <div class="col-6">
+                                            <input type="radio" class="btn-check" name="status" id="statusAbsent" value="Absent">
+                                            <label class="status-choice-card status-choice-absent w-100" for="statusAbsent">
+                                                <i class="bi bi-x-circle-fill fs-5 text-danger"></i>
+                                                <div>
+                                                    <div class="fw-semibold">Absent</div>
+                                                    <small class="text-secondary">Did not attend</small>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="text-danger small mt-1 d-none" id="statusError">Status must be either Present or Absent.</div>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 pt-3 border-top">
+                                <button type="button" class="btn btn-outline-secondary" id="cancelFormBtn">
+                                    <i class="bi bi-arrow-left me-1"></i>Back to List
+                                </button>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-light border" id="resetFormBtn">
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                                    </button>
+                                    <button type="submit" class="btn btn-primary-gradient px-4" id="submitFormBtn">
+                                        <i class="bi bi-check2-circle me-1"></i>
+                                        <span id="submitBtnText">Save Attendance</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PAGE 3: ATTENDANCE LIST
+             ========================================================= -->
+        <section id="page-list" class="page-section d-none">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Attendance List</h1>
+                    <p class="text-secondary mb-0">
+                        Search, filter, sort, update, or delete attendance records.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge text-bg-light border px-3 py-2 fw-semibold" id="totalRecordsBadge">
+                        Total Records: 0
+                    </span>
+                    <button type="button" class="btn btn-outline-secondary" id="refreshBtn">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                    </button>
+                    <button type="button" class="btn btn-primary-gradient" data-page-target="form" id="listAddBtn">
+                        <i class="bi bi-plus-lg me-1"></i>Add New
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search, Filter & Sort Controls -->
+            <div class="ams-card p-3 p-md-4 mb-3">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <label for="searchStudentId" class="form-label small fw-semibold text-secondary mb-1">Search by Student ID</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-hash text-secondary"></i></span>
+                            <input type="text" class="form-control" id="searchStudentId" placeholder="e.g., 101">
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <label for="searchStudentName" class="form-label small fw-semibold text-secondary mb-1">Search by Student Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                            <input type="text" class="form-control" id="searchStudentName" placeholder="e.g., Aarthi">
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label for="filterDate" class="form-label small fw-semibold text-secondary mb-1">Filter by Date</label>
+                        <input type="date" class="form-control" id="filterDate">
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <label for="filterStatus" class="form-label small fw-semibold text-secondary mb-1">Filter by Status</label>
+                        <select class="form-select" id="filterStatus">
+                            <option value="">All Statuses</option>
+                            <option value="Present">Present</option>
+                            <option value="Absent">Absent</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-lg-2">
+                        <label for="sortSelect" class="form-label small fw-semibold text-secondary mb-1">Sort By</label>
+                        <select class="form-select" id="sortSelect">
+                            <option value="attendance_date:desc">Date (Newest)</option>
+                            <option value="attendance_date:asc">Date (Oldest)</option>
+                            <option value="student_id:asc">Student ID (A–Z)</option>
+                            <option value="student_id:desc">Student ID (Z–A)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                    <small class="text-secondary" id="showingCountText">Showing 0 of 0 total records</small>
+                    <button type="button" class="btn btn-sm btn-link text-decoration-none p-0" id="clearFiltersBtn">
+                        <i class="bi bi-x-circle me-1"></i>Clear Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Table -->
+            <div class="ams-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table ams-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th class="sortable-col" data-sort-col="student_id" title="Click to sort by Student ID">
+                                    Student ID <i class="bi bi-arrow-down-up sort-indicator" id="sortIcon-student_id"></i>
+                                </th>
+                                <th>Student Name</th>
+                                <th>Department</th>
+                                <th class="sortable-col active-sort" data-sort-col="attendance_date" title="Click to sort by Date">
+                                    Date <i class="bi bi-arrow-down sort-indicator" id="sortIcon-attendance_date"></i>
+                                </th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center text-secondary py-5">Loading attendance records...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger d-flex align-items-center gap-2" id="deleteConfirmModalLabel">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        Confirm Delete
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="mb-2">Are you sure you want to permanently delete this attendance record?</p>
+                    <div class="p-3 bg-light rounded-3 border small" id="deleteRecordSummary">
+                        <!-- Filled dynamically -->
+                    </div>
+                    <p class="text-secondary small mt-2 mb-0">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger px-4" id="confirmDeleteBtn">
+                        <i class="bi bi-trash3 me-1"></i>Delete Record
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="ams-footer py-3 mt-4">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+            <span>Attendance Management System &middot; Flask + MySQL + Bootstrap 5</span>
+            <span class="text-secondary">REST API: <code>/attendance</code></span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Application Logic -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+{
+  "info": {
+    "name": "Attendance Management System API",
+    "description": "Postman collection for testing all REST API endpoints of the Flask + MySQL Attendance Management System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "recordId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create Attendance",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"student_id\": \"101\",\n    \"student_name\": \"Aarthi\",\n    \"department\": \"CSE AIML\",\n    \"attendance_date\": \"2026-12-28\",\n    \"status\": \"Present\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/attendance",
+          "host": ["{{baseUrl}}"],
+          "path": ["attendance"]
+        },
+        "description": "Create a new attendance record. Expects 201 Created."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "if (json.id) { pm.collectionVariables.set('recordId', json.id); }",
+              "pm.test('Returns success message', function () {",
+              "    pm.expect(json.message).to.eql('Attendance added successfully');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Get All Attendance",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/attendance",
+          "host": ["{{baseUrl}}"],
+          "path": ["attendance"]
+        },
+        "description": "Fetch all attendance records from MySQL. Supports optional query params: student_id, student_name, date, status, sort_by, order."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response is an array', function () {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Get Attendance by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/attendance/{{recordId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["attendance", "{{recordId}}"]
+        },
+        "description": "Fetch a single attendance record by its ID. Returns 404 Not Found if missing."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or 404', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Update Attendance",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"student_name\": \"Aarthi A\",\n    \"department\": \"CSE AIML\",\n    \"attendance_date\": \"2026-12-29\",\n    \"status\": \"Absent\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/attendance/{{recordId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["attendance", "{{recordId}}"]
+        },
+        "description": "Update student_name, department, attendance_date, and status for an existing record."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Returns update message', function () {",
+              "    pm.expect(pm.response.json().message).to.eql('Attendance updated successfully');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Delete Attendance",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/attendance/{{recordId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["attendance", "{{recordId}}"]
+        },
+        "description": "Delete an attendance record by ID. Returns 404 Not Found if the record does not exist."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Returns delete message', function () {",
+              "    pm.expect(pm.response.json().message).to.eql('Attendance deleted successfully');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

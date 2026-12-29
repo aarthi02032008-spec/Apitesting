@@ -1,0 +1,399 @@
+/* ============================================================
+   Attendance Management System - Custom Styles
+   Extends Bootstrap 5.3 with a clean, modern visual hierarchy
+   ============================================================ */
+
+:root {
+    --ams-bg: #f4f6fb;
+    --ams-surface: #ffffff;
+    --ams-border: #e5e9f2;
+    --ams-text: #1e293b;
+    --ams-muted: #64748b;
+    --ams-primary: #2563eb;
+    --ams-primary-dark: #1d4ed8;
+    --ams-indigo: #4f46e5;
+    --ams-present-bg: #dcfce7;
+    --ams-present-text: #15803d;
+    --ams-absent-bg: #fee2e2;
+    --ams-absent-text: #b91c1c;
+    --ams-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --ams-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+body {
+    background-color: var(--ams-bg);
+    color: var(--ams-text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Navbar */
+.ams-navbar {
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--ams-border);
+    box-shadow: var(--ams-shadow-sm);
+}
+
+.brand-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    color: var(--ams-text);
+    line-height: 1.2;
+}
+
+.brand-subtitle {
+    font-size: 0.72rem;
+    color: var(--ams-muted);
+    font-weight: 500;
+}
+
+.ams-nav-pills .nav-link {
+    color: var(--ams-muted);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.65rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.ams-nav-pills .nav-link:hover {
+    color: var(--ams-primary);
+    background-color: #eff6ff;
+}
+
+.ams-nav-pills .nav-link.active {
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--ams-primary), var(--ams-indigo));
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+/* Cards */
+.ams-card {
+    background: var(--ams-surface);
+    border: 1px solid var(--ams-border);
+    border-radius: 1rem;
+    box-shadow: var(--ams-shadow-sm);
+}
+
+.kpi-card {
+    border-radius: 1rem;
+    border: 1px solid var(--ams-border);
+    background: var(--ams-surface);
+    box-shadow: var(--ams-shadow-sm);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    height: 100%;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ams-shadow-md);
+}
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.kpi-icon-blue {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.kpi-icon-green {
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.kpi-icon-red {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.kpi-icon-indigo {
+    background-color: #e0e7ff;
+    color: #4338ca;
+}
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ams-muted);
+    margin-bottom: 0.2rem;
+}
+
+.kpi-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ams-text);
+}
+
+/* Status Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.status-badge-present {
+    background-color: var(--ams-present-bg);
+    color: var(--ams-present-text);
+}
+
+.status-badge-absent {
+    background-color: var(--ams-absent-bg);
+    color: var(--ams-absent-text);
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.status-badge-present .status-dot {
+    background-color: #16a34a;
+}
+
+.status-badge-absent .status-dot {
+    background-color: #dc2626;
+}
+
+/* Tables */
+.ams-table {
+    margin-bottom: 0;
+}
+
+.ams-table thead th {
+    background-color: #f8fafc;
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--ams-border);
+    padding: 0.85rem 1rem;
+    white-space: nowrap;
+}
+
+.ams-table tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+}
+
+.ams-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.ams-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.sortable-col {
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease;
+}
+
+.sortable-col:hover {
+    color: var(--ams-primary);
+}
+
+.sort-indicator {
+    margin-left: 0.25rem;
+    font-size: 0.8rem;
+    opacity: 0.55;
+}
+
+.sortable-col.active-sort {
+    color: var(--ams-primary);
+}
+
+.sortable-col.active-sort .sort-indicator {
+    opacity: 1;
+}
+
+.student-id-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334155;
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.45rem;
+}
+
+/* Status Radio Cards inside Form */
+.status-choice-card {
+    border: 1.5px solid var(--ams-border);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background-color: #ffffff;
+}
+
+.status-choice-card:hover {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
+}
+
+.btn-check:checked + .status-choice-present {
+    border-color: #16a34a;
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+.btn-check:checked + .status-choice-absent {
+    border-color: #dc2626;
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+/* Progress Bars */
+.ams-progress {
+    height: 10px;
+    border-radius: 999px;
+    background-color: #e2e8f0;
+    overflow: hidden;
+}
+
+.ams-progress-sm {
+    height: 7px;
+}
+
+/* View Section Fade */
+.page-section {
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.22);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.loading-box {
+    background-color: #ffffff;
+    border: 1px solid var(--ams-border);
+    border-radius: 1rem;
+    padding: 1.25rem 1.75rem;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-weight: 600;
+    color: var(--ams-text);
+}
+
+/* Alert Area */
+#alertContainer .alert {
+    border: none;
+    border-radius: 0.85rem;
+    box-shadow: var(--ams-shadow-md);
+}
+
+/* Empty State */
+.empty-state {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--ams-muted);
+}
+
+.empty-state-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 1rem;
+    background-color: #f1f5f9;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    margin-bottom: 0.9rem;
+}
+
+/* Buttons */
+.btn-primary-gradient {
+    background: linear-gradient(135deg, var(--ams-primary), var(--ams-indigo));
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+}
+
+.btn-primary-gradient:hover,
+.btn-primary-gradient:focus {
+    background: linear-gradient(135deg, var(--ams-primary-dark), #4338ca);
+    color: #ffffff;
+}
+
+.action-btn {
+    padding: 0.32rem 0.62rem;
+    font-size: 0.82rem;
+    border-radius: 0.5rem;
+}
+
+/* Footer */
+.ams-footer {
+    border-top: 1px solid var(--ams-border);
+    background-color: #ffffff;
+    color: var(--ams-muted);
+    font-size: 0.82rem;
+}
+
+/* Read-only input style */
+.form-control[readonly] {
+    background-color: #f1f5f9;
+    color: #475569;
+    cursor: not-allowed;
+}
